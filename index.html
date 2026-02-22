@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daily News Reporter</title>
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            background: linear-gradient(to right, #ffecd2, #fcb69f);
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            background-color: #222;
+            color: white;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .search-container {
+            margin: 30px;
+        }
+
+        input {
+            padding: 10px;
+            width: 300px;
+            font-size: 18px;
+            border-radius: 5px;
+            border: 1px solid gray;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #ff5733;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #c70039;
+        }
+
+        #newsContainer {
+            width: 80%;
+            margin: auto;
+            margin-top: 20px;
+        }
+
+        .news-card {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+            text-align: left;
+        }
+
+        .news-card img {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .news-card h2 {
+            color: #333;
+        }
+
+        .news-card p {
+            color: #555;
+        }
+
+        .news-card a {
+            color: blue;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📰 Daily News Reporter</h1>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Enter keyword (sports, politics, etc)">
+        <button onclick="getNews()">Search</button>
+    </div>
+
+    <div id="newsContainer"></div>
+
+    <script>
+        async function getNews() {
+            const keyword = document.getElementById("searchInput").value;
+            const apiKey = "1e4b50b484f64cd1b71b5d5ead019b42"; 
+
+            const url = `https://corsproxy.io/?https://newsapi.org/v2/everything?q=${keyword}&apiKey=${apiKey}`;
+
+            const newsContainer = document.getElementById("newsContainer");
+            newsContainer.innerHTML = "Loading news...";
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                newsContainer.innerHTML = "";
+
+                if (data.status !== "ok") {
+                    newsContainer.innerHTML = "<h2>API error occurred.</h2>";
+                    return;
+                }
+
+                if (!data.articles || data.articles.length === 0) {
+                    newsContainer.innerHTML = "<h2>No news found.</h2>";
+                    return;
+                }
+
+                data.articles.forEach(article => {
+                    const newsCard = `
+                        <div class="news-card">
+                            ${article.urlToImage ? `<img src="${article.urlToImage}">` : ""}
+                            <h2>${article.title || "No Title"}</h2>
+                            <p><strong>Source:</strong> ${article.source?.name || "Unknown"}</p>
+                            <p>${article.description || ""}</p>
+                            <a href="${article.url}" target="_blank">Read Full Article</a>
+                        </div>
+                    `;
+                    newsContainer.innerHTML += newsCard;
+                });
+
+            } catch (error) {
+                newsContainer.innerHTML = "<h2>Error fetching news. Check API key or CORS issue.</h2>";
+                console.error(error);
+            }
+        }
+    </script>
+
+</body>
+</html>
